@@ -16,7 +16,7 @@ train_data_bigbasket = pd.read_csv("models/bigbasket_cleaned.csv")
 train_data_clean = pd.read_csv("models/clean_data.csv")
 
 # Assign train_data_clean to trending_products for homepage display
-trending_products = train_data_clean # Change made here
+trending_products = train_data_bigbasket # Change made here
 
 # Database configuration for Flask-SQLAlchemy
 app.secret_key = "500124743"  # Secret key for session management, crucial for security.
@@ -77,26 +77,7 @@ def truncate(text, length):
 def content_based_recommendations(data_df, item_name, top_n=10,
                                   product_name_col='ProductName', tags_col='Category_SubCategory',
                                   image_url_col='ImageUrl', brand_col='Brand', price_col=None):
-    """
-    Generates content-based product recommendations from a given DataFrame.
-    It uses TF-IDF to vectorize product descriptions (specified by tags_col)
-    and then calculates cosine similarity to find items similar to the given 'item_name'.
 
-    Args:
-        data_df (pd.DataFrame): The DataFrame containing product data.
-        item_name (str): The exact name of the product for which to find recommendations.
-        top_n (int): The number of top similar items to recommend.
-        product_name_col (str): The name of the column in data_df that contains product names.
-        tags_col (str): The name of the column in data_df that contains text for TF-IDF vectorization.
-        image_url_col (str): The name of the column in data_df that contains product image URLs.
-        brand_col (str): The name of the column in data_df that contains product brand names.
-        price_col (str, optional): The name of the column containing product prices. Defaults to None.
-
-    Returns:
-        pd.DataFrame: A DataFrame containing details of the recommended items, including
-                      product name, brand, image URL, and price (if price_col is provided).
-                      Returns an empty DataFrame if the item_name is not found or required columns are missing.
-    """
     # Ensure all required columns exist in the provided DataFrame
     required_cols = [product_name_col, tags_col, image_url_col, brand_col]
     if price_col:
@@ -160,8 +141,6 @@ def content_based_recommendations(data_df, item_name, top_n=10,
 
 # Flask Routes ===============================================================================
 
-# List of predefined static image URLs. These are used as placeholders for product images
-# if the actual ImageUrl from the dataset is not available or for trending products on the homepage.
 random_image_urls = [
     "static/img/img_1.png",
     "static/img/img_2.png",
@@ -175,61 +154,49 @@ random_image_urls = [
 
 @app.route('/')
 def index():
-    """
-    Renders the homepage (index.html).
-    Displays a selection of trending products with their actual images and prices from clean_data.csv,
-    with fallbacks for missing data.
-    """
-    # Number of trending products to display
-    num_trending_products = 20
 
-    # Initialize lists to hold the image URLs for display
+    num_trending_products = request.args.get('limit', default=20, type=int)
+
     display_image_urls = []
-    display_prices = [] # To store prices
+    display_prices = []
 
-    # Iterate through the first 'num_trending_products' from the trending_products DataFrame
     for index, product in trending_products.head(num_trending_products).iterrows():
-        # Get the ImageURL from the product data. Use .get() for safety.
-        image_url = product.get('ImageURL')
-        price = product.get('Price', 'N/A') # Get price, default to 'N/A' if not found
+        image_url = product.get('ImageUrl')  
+        price = product.get('Price', 'N/A')
 
-        # Check if ImageURL is invalid (NaN, not a string, or empty after stripping whitespace)
         if pd.isna(image_url) or not isinstance(image_url, str) or not image_url.strip():
-            # If invalid, use a random fallback image
             display_image_urls.append(random.choice(random_image_urls))
         else:
-            # Otherwise, use the product's actual ImageURL
             display_image_urls.append(image_url)
 
-        display_prices.append(price) # Add price to the list
+        display_prices.append(price)
 
-    # Column names for product display from clean_data.csv
-    trending_display_name_col = 'Name'
-    trending_display_image_url_col = 'ImageURL'
+    trending_display_name_col = 'ProductName'
+    trending_display_image_url_col = 'ImageUrl'
     trending_display_price_col = 'Price'
 
-    return render_template('index.html',
-                           trending_products=trending_products.head(num_trending_products),
-                           truncate=truncate,
-                           random_product_image_urls=display_image_urls,
-                           trending_product_prices=display_prices, # Pass the list of prices
-                           trending_display_name_col=trending_display_name_col,
-                           trending_display_image_url_col=trending_display_image_url_col,
-                           trending_display_price_col=trending_display_price_col # Pass price column name
-                           )
+    return render_template(
+        'index.html',
+        trending_products=trending_products.head(num_trending_products),
+        truncate=truncate,
+        random_product_image_urls=display_image_urls,
+        trending_product_prices=display_prices,
+        trending_display_name_col=trending_display_name_col,
+        trending_display_image_url_col=trending_display_image_url_col,
+        trending_display_price_col=trending_display_price_col,
+        current_limit=num_trending_products   
+    )
+
+
 
 @app.route('/main')
 def main():
-    """
-    Renders the main recommendation page (main.html).
-    Initially, it loads with an empty set of content-based recommendations,
-    ready for user input in the search bar.
-    """
-    content_based_rec = pd.DataFrame()  # Initialize an empty DataFrame for recommendations on initial load.
+
+    content_based_rec = pd.DataFrame()  
     random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
 
     return render_template('main.html',
-                           content_based_rec=content_based_rec, # Pass the empty DataFrame.
+                           content_based_rec=content_based_rec, 
                            truncate=truncate,
                            random_product_image_urls=random_product_image_urls)
 
@@ -239,30 +206,19 @@ def info():
 
 @app.route('/logout')
 def logout():
-    """
-    Handles user logout.
-    Clears the Flask session and redirects the user to the homepage.
-    """
-    session.clear() # Removes all session-related data (e.g., user ID, username).
-    return redirect(url_for('index')) # Redirects to the root URL (homepage).
+
+    session.clear() 
+    return redirect(url_for('index')) 
 
 
 @app.route("/index")
 def indexredirect():
-    """
-    Redirects from '/index' URL to the root URL ('/') to ensure consistent homepage access.
-    This can prevent issues if users manually type '/index'.
-    """
-    return redirect(url_for('index')) # Simply redirect to the main index route.
+
+    return redirect(url_for('index')) 
 
 @app.route("/signup", methods=['POST','GET'])
 def signup():
-    """
-    Handles user registration (signup).
-    On POST request, it retrieves username, email, and password from the form.
-    It checks for existing users, hashes the password, and saves new user data to the database.
-    Provides feedback (success/failure message) on the homepage.
-    """
+
     if request.method=='POST':
         username = request.form['username']
         email = request.form['email']
@@ -316,19 +272,13 @@ def signup():
 
 @app.route('/signin', methods=['POST'])
 def signin():
-    """
-    Handles user login (signin).
-    On POST request, it retrieves username and password from the form.
-    It authenticates the user by checking credentials against the database.
-    If successful, it sets session variables for the user and redirects to homepage with a message.
-    """
+
     username = request.form['signinUsername']
     password = request.form['signinPassword']
 
     # Query the database to find a user with the provided username.
     user = Signup.query.filter_by(username=username).first()
 
-    # Prepare display_image_urls and prices for rendering index.html for signup/signin paths
     num_trending_products = 20
     display_image_urls = []
     display_prices = []
@@ -348,8 +298,8 @@ def signin():
 
     # Check if user was found AND if the provided password matches the stored hashed password.
     if user and check_password_hash(user.password, password):
-        session['user_id'] = user.id       # Store user ID in session for later use (e.g., authentication checks).
-        session['username'] = user.username # Store username in session for personalized greetings.
+        session['user_id'] = user.id       
+        session['username'] = user.username 
         session['profile_image'] = user.profile_image
 
         # On successful signin, render the homepage with a success message.
@@ -372,11 +322,7 @@ def signin():
 
 @app.route("/recommendations", methods=['POST', 'GET'])
 def recommendations():
-    """
-    Handles product recommendation requests.
-    On POST request, it takes a product name, desired number of recommendations,
-    and the chosen dataset from the form.
-    """
+
     if request.method == 'POST':
         prod = request.form.get('prod')
         nbr_str = request.form.get('nbr')
@@ -610,7 +556,4 @@ def edit_profile():
 
 
 if __name__ == '__main__':
-    # Runs the Flask application.
-    # 'debug=True' enables debug mode, which provides helpful error messages
-    # and automatically reloads the server on code changes.
     app.run(debug=True)

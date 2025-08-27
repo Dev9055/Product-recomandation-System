@@ -7,65 +7,478 @@
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <!-- Bootstrap 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <style>
     /* Custom CSS for general body styling */
+    :root {
+        --primary-color: #4e73df;
+        --secondary-color: #f8f9fa;
+        --accent-color: #ff6b6b;
+        --text-color: #333;
+        --light-text: #6c757d;
+        --dark-bg: #222;
+        --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+    
     body {
-           background-color: #f8f9fa; /* Light background color */
-       }
-       /* Styling for the navigation bar */
-       .navbar {
-           box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
-       }
-       /* Margin for the main content container */
-       .container {
-           margin-top: 50px;
-       }
-       /* Styling for the video background */
-       .video-background {
-           width: 100%;
-           height: 400px; /* Fixed height for the video section */
-           object-fit: cover; /* Ensures video covers the area without distortion */
-       }
-       /* Hover effect for navigation links */
-       .nav-link:hover {
-           color: orange !important; /* Changes text color to orange on hover */
-       }
-       /* Styling for navigation links that are also buttons */
-       .nav-link.btn {
-           border-radius: 5px; /* Rounded corners for button-like links */
-       }
-
-       /* Styling for modal content (signup/signin/product modals) */
-       .modal-content {
-           background-color: #fff; /* Default white background */
-           color: #000; /* Default black text color */
-       }
-       /* Dark theme specific styling for modal content */
-       .modal-content.dark {
-           background-color: #000; /* Black background for dark theme */
-           color: #fff; /* White text color for dark theme */
-       }
-
-       /* CSS to hide products initially */
-       .product-card-hidden {
-           display: none;
-       }
+        background-color: var(--secondary-color);
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-color);
+        padding-top: 0;
+    }
+    
+    /* Improved Navbar */
+    .navbar {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 0.8rem 1rem;
+        background: #fff !important;
+        transition: var(--transition);
+    }
+    
+    .navbar-brand {
+        font-weight: 700;
+        color: var(--primary-color) !important;
+    }
+    
+    .navbar-brand img {
+        transition: var(--transition);
+    }
+    
+    .navbar-brand:hover img {
+        transform: rotate(-5deg);
+    }
+    
+    .nav-link {
+        font-weight: 500;
+        position: relative;
+        margin: 0 0.5rem;
+        transition: var(--transition);
+    }
+    
+    .nav-link:not(.btn):after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--primary-color);
+        transition: var(--transition);
+    }
+    
+    .nav-link:hover:not(.btn) {
+        color: var(--primary-color) !important;
+    }
+    
+    .nav-link:hover:not(.btn):after {
+        width: 100%;
+    }
+    
+    /* Hero Section Improvements */
+    .hero-section {
+        position: relative;
+        height: 500px;
+        overflow: hidden;
+        margin-bottom: 3rem;
+    }
+    
+    .video-background {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.7);
+    }
+    
+    .hero-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: white;
+        width: 80%;
+        z-index: 2;
+    }
+    
+    .hero-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    }
+    
+    .hero-content p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    }
+    
+    .btn-hero {
+        padding: 0.8rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        background-color: var(--primary-color);
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+    }
+    
+    .btn-hero:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        background-color: #3a5ecc;
+    }
+    
+    /* Section Headers */
+    .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+    
+    .section-header h2 {
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 1rem;
+    }
+    
+    .section-header:after {
+        content: '';
+        display: block;
+        width: 80px;
+        height: 3px;
+        background: var(--primary-color);
+        margin: 0 auto;
+        margin-top: 1rem;
+    }
+    
+    /* Product Cards */
+    .product-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        height: 100%;
+        margin-bottom: 1.5rem;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-img-top {
+        height: 220px;
+        object-fit: cover;
+        transition: var(--transition);
+    }
+    
+    .product-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .card-title {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-color);
+        font-size: 1.1rem;
+        height: 3rem;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    
+    .card-text {
+        color: var(--light-text);
+        margin-bottom: 1.2rem;
+        font-size: 0.9rem;
+    }
+    
+    .product-price {
+        font-weight: 700;
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+    
+    /* Load More Button */
+    .load-more-container {
+        text-align: center;
+        margin: 2rem 0 4rem;
+    }
+    
+    .btn-load-more {
+        padding: 0.8rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        background-color: transparent;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        transition: var(--transition);
+    }
+    
+    .btn-load-more:hover {
+        background-color: var(--primary-color);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(78, 115, 223, 0.3);
+    }
+    
+    /* Modal Improvements */
+    .modal-content {
+        border-radius: 15px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .modal-header {
+        border-bottom: 1px solid #eee;
+        padding: 1.5rem;
+    }
+    
+    .modal-title {
+        font-weight: 700;
+        color: var(--text-color);
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+    }
+    
+    .modal-footer {
+        border-top: 1px solid #eee;
+        padding: 1rem 1.5rem;
+    }
+    
+    /* Form Improvements */
+    .form-control {
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        transition: var(--transition);
+    }
+    
+    .form-control:focus {
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.2);
+        border-color: var(--primary-color);
+    }
+    
+    /* Footer Improvements */
+    .footer {
+        background: var(--dark-bg);
+        color: #fff;
+        padding: 3rem 0 1.5rem;
+        margin-top: 4rem;
+    }
+    
+    .footer h5 {
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+    
+    .footer h5:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 2px;
+        background: var(--primary-color);
+    }
+    
+    .footer ul li {
+        margin-bottom: 0.8rem;
+    }
+    
+    .footer a {
+        color: #ccc;
+        transition: var(--transition);
+        text-decoration: none;
+    }
+    
+    .footer a:hover {
+        color: #fff;
+        padding-left: 5px;
+    }
+    
+    .footer address {
+        color: #ccc;
+        font-style: normal;
+        line-height: 1.6;
+    }
+    
+    .social-icons {
+        margin-top: 1.5rem;
+    }
+    
+    .social-icons a {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        text-align: center;
+        line-height: 40px;
+        margin-right: 0.5rem;
+        transition: var(--transition);
+    }
+    
+    .social-icons a:hover {
+        background: var(--primary-color);
+        transform: translateY(-3px);
+    }
+    
+    .copyright {
+        border-top: 1px solid #444;
+        padding-top: 1.5rem;
+        margin-top: 3rem;
+        text-align: center;
+        color: #aaa;
+        font-size: 0.9rem;
+    }
+    
+    /* Animation for product loading */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .product-card {
+        animation: fadeIn 0.5s ease forwards;
+    }
+    
+    .product-card-hidden {
+        display: none;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2rem;
+        }
+        
+        .hero-content p {
+            font-size: 1rem;
+        }
+        
+        .navbar-nav {
+            text-align: center;
+        }
+        
+        .footer .col-md-3 {
+            margin-bottom: 2rem;
+        }
+    }
+    
+    /* Dark theme specific styling for modal content */
+    .modal-content.dark {
+        background-color: #333;
+        color: #fff;
+    }
+    
+    .modal-content.dark .modal-header,
+    .modal-content.dark .modal-footer {
+        border-color: #555;
+    }
+    
+    /* Settings for dark theme */
+    body.dark-theme {
+        background-color: #1a1a1a;
+        color: #f0f0f0;
+    }
+    
+    body.dark-theme .navbar {
+        background: #222 !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    body.dark-theme .navbar-brand,
+    body.dark-theme .nav-link {
+        color: #f0f0f0 !important;
+    }
+    
+    body.dark-theme .card {
+        background-color: #222;
+        color: #f0f0f0;
+    }
+    
+    body.dark-theme .card-title,
+    body.dark-theme .product-price {
+        color: #f0f0f0;
+    }
+    
+    body.dark-theme .card-text {
+        color: #aaa;
+    }
+    
+    body.dark-theme .footer {
+        background: #111;
+    }
+    
+    /* Loading animation */
+    .loader {
+        display: flex;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+    
+    .loader-dot {
+        width: 12px;
+        height: 12px;
+        margin: 0 5px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1.5s infinite ease-in-out both;
+    }
+    
+    .loader-dot:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+    
+    .loader-dot:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+    
+    @keyframes pulse {
+        0%, 80%, 100% {
+            transform: scale(0.8);
+            opacity: 0.5;
+        }
+        40% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
 </style>
 
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <div class="container-fluid">
+<nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top shadow-sm">
+  <div class="container">
 
     <!-- Logo and Brand -->
     <a class="navbar-brand d-flex align-items-center" href="/">
-      <img src="static/hellooobuy.png" width="40" height="40" class="d-inline-block align-top me-2" alt="Logo">
-      <strong>Ecommerce Recommendation System</strong>
+      <img src="{{ url_for('static', filename='hellooobuy.png') }}" 
+           width="40" height="40" 
+           class="d-inline-block align-top me-2" alt="Logo">
+      <span class="fw-bold">helloooobuy</span>
     </a>
 
     <!-- Toggler Button -->
@@ -80,37 +493,39 @@
 
         <!-- Home -->
         <li class="nav-item">
-          <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+          <a class="nav-link" href="/"><i class="fas fa-home me-1"></i> Home</a>
         </li>
 
         <!-- Settings -->
-       <li class="nav-item">
-          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal">
-           <i class="fas fa-cog"></i> Settings
-          </a>
-       </li>
-
-        <!-- Cart -->
         <li class="nav-item">
-          <a class="nav-link" href="/cart"><i class="fas fa-shopping-cart"></i> Cart</a>
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal">
+            <i class="fas fa-cog me-1"></i> Settings
+          </a>
         </li>
 
         {% if session.username %}
+        <!-- Cart (only visible when logged in) -->
+        <li class="nav-item">
+          <a class="nav-link" href="/cart"><i class="fas fa-shopping-cart me-1"></i> Cart</a>
+        </li>
+
+        <!-- Profile -->
         <li class="nav-item d-flex align-items-center">
           <a href="/profile" class="nav-link d-flex align-items-center">
             <img src="{{ url_for('static', filename='uploads/' + (session.get('profile_image') or 'default_profile.png')) }}"
-     alt="Profile" class="rounded-circle" width="35" height="35" style="object-fit: cover; margin-right: 8px;">
-
+                 alt="Profile" class="rounded-circle me-2" width="35" height="35" style="object-fit: cover;">
             <span>{{ session.username }}</span>
           </a>
         </li>
-        <li class="nav-item">
-          <a class="btn btn-outline-danger nav-link" href="{{ url_for('logout') }}">Logout</a>
+
+        <!-- Logout -->
+        <li class="nav-item ms-2">
+          <a class="btn btn-outline-danger btn-sm" href="{{ url_for('logout') }}">Logout</a>
         </li>
         {% else %}
         <!-- Sign Up -->
-        <li class="nav-item">
-          <a class="btn btn-outline-primary me-2 nav-link" href="#" data-bs-toggle="modal" data-bs-target="#signupModal">Sign Up</a>
+        <li class="nav-item me-2">
+          <a class="btn btn-outline-primary nav-link" href="#" data-bs-toggle="modal" data-bs-target="#signupModal">Sign Up</a>
         </li>
         <!-- Sign In -->
         <li class="nav-item">
@@ -125,103 +540,134 @@
 </nav>
 
 
-
-<!-- Video Background Carousel -->
-<div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
-    <div class="carousel-inner">
-      <div class="carousel-item active">
-        <!-- Autoplay, loop, and muted video for background effect -->
-        <video class="video-background" autoplay loop muted>
-          <source src="static/v.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-        </video>
-      </div>
-    </div>
-</div>
-
-<!-- Go To Main Page Button -->
-<div class="text-center mt-5">
-    <a href="main" class="btn btn-primary btn-lg">Go to Main Page</a>
-</div>
+<!-- Hero Section with Video Background -->
+<section class="hero-section">
+  <video class="video-background" autoplay loop muted>
+    <source src="static/v.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <div class="hero-content">
+    <h1>Discover Products You'll Love</h1>
+    <p>Personalized recommendations just for you</p>
+    <a href="main" class="btn btn-hero">Start Shopping Now</a>
+  </div>
+</section>
 
 <!-- Display signup message if available from Flask backend -->
 {% if signup_message %}
-<h5 style="margin-left:42%;margin-top:10px; text:bold;">{{signup_message}}</h5>
+<div class="container">
+  <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+    {{ signup_message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
 {% endif %}
 
 <!-- Trending Recommendations Section -->
 <div class="container mt-5">
-  <h2 class="text-center mb-4">Trending Products</h2>
+  <h2 class="text-center mb-4">🔥 Trending Recommendations</h2>
   <div class="row mt-4" id="trendingProductsContainer">
-    <!-- Loop through trending products passed from Flask -->
     {% for index, product in trending_products.iterrows() %}
     <div class="col-lg-3 col-md-4 col-sm-6 mb-4 {% if index >= 8 %}product-card-hidden{% endif %}">
-      <div class="card">
-          <!-- Product Image: Use random_product_image_urls[index] for the image source -->
-          <img src="{{ random_product_image_urls[index] }}" class="card-img-top" alt="{{ product[trending_display_name_col] }}" style="height: 200px;">
-        <div class="card-body">
-          <!-- Product Name (truncated): Use trending_display_name_col for the product name -->
-          <h5 class="card-title">{{ truncate(product[trending_display_name_col],12) }}</h5>
-          <!-- Product Brand -->
-          <p class="card-text">Brand: {{ product['Brand'] }}</p>
-          <!-- Buy Now button that opens a modal -->
-          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal{{ index }}">Buy Now</button>
+      <div class="card h-100 shadow-sm">
+        <!-- Product Image -->
+        <img src="{{ product.ImageUrl }}" 
+             alt="{{ product.ProductName }}" 
+             class="card-img-top"
+             style="height: 200px; object-fit: cover;">
+        
+        <div class="card-body d-flex flex-column">
+          <!-- Title -->
+          <h5 class="card-title">{{ truncate(product.ProductName, 12) }}</h5>
+          <!-- Brand -->
+          <p class="card-text text-muted mb-2">Brand: {{ product.Brand }}</p>
+          <!-- Price -->
+          <p class="fw-bold text-success mb-3">₹ {{ product.DiscountPrice }}</p>
 
+          <!-- Action buttons -->
+          <div class="mt-auto d-flex justify-content-between">
+            <!-- Buy Now (Modal trigger) -->
+            <button type="button" 
+                    class="btn btn-outline-primary btn-sm" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#productModal{{ index }}">
+              View Details
+            </button>
+
+            <!-- Add to Cart (Conditional Logic) -->
+            {% if session.username %}
+            <form method="POST" action="{{ url_for('add_to_cart') }}">
+              <input type="hidden" name="product_name" value="{{ product.ProductName }}">
+              <input type="hidden" name="image_url" value="{{ product.ImageUrl }}">
+              <input type="hidden" name="price" value="{{ product.DiscountPrice }}">
+              <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#signinModal">
+              Add to Cart
+            </button>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
-    <!-- Modal for each Product (displayed when "Buy Now" is clicked) -->
-    <div class="modal fade" id="productModal{{ index }}" tabindex="-1" role="dialog" aria-labelledby="productModalLabel" aria-hidden="true">
-      <div class="modal-dialog" role="document">
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal{{ index }}" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <!-- Modal Title: Use trending_display_name_col for the product name -->
-            <h5 class="modal-title" id="productModalLabel">{{ product[trending_display_name_col] }}</h5>
-            
-               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
+            <h5 class="modal-title">{{ product.ProductName }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
             <div class="row">
-              <div class="col-md-4">
-                  <!-- Modal Image: Use random_product_image_urls[index] for the image source -->
-                  <img src="{{ random_product_image_urls[index] }}" class="img-fluid" alt="{{ product[trending_display_name_col] }}" style="height: 200px;">
+              <div class="col-md-6">
+                <!-- Image inside modal -->
+                <img src="{{ product.ImageUrl }}" 
+                     class="img-fluid rounded" 
+                     alt="{{ product.ProductName }}">
               </div>
-              <div class="col-md-8">
-                <p><strong>Brand:</strong> {{ product['Brand'] }}</p>
-                <!-- Other product details -->
-                <p><strong>Review Count:</strong> {{ product['ReviewCount'] if 'ReviewCount' in product else 'N/A' }}</p>
-                <p><strong>Rating:</strong> {{ product['Rating'] if 'Rating' in product else 'N/A' }}</p>
-                <p><strong>Price:</strong> ${{ random_price }}</p> <!-- Displaying a random price -->
+              <div class="col-md-6">
+                <p><strong>Brand:</strong> {{ product.Brand }}</p>
+                <p><strong>Category:</strong> {{ product.Category }}</p>
+                <p><strong>Price:</strong> ₹ {{ product.DiscountPrice }}</p>
+                <hr>
+                <!-- Add to Cart inside modal too (Conditional Logic) -->
+                {% if session.username %}
+                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                  <input type="hidden" name="product_name" value="{{ product.ProductName }}">
+                  <input type="hidden" name="image_url" value="{{ product.ImageUrl }}">
+                  <input type="hidden" name="price" value="{{ product.DiscountPrice }}">
+                  <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#signinModal">
+                  Add to Cart
+                </button>
+                {% endif %}
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-
-            <button type="button" class="btn btn-primary">Add to Cart</button>
           </div>
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
-  <!-- Load More Button -->
-  <div class="text-center mt-4">
-      <button id="loadMoreBtn" class="btn btn-secondary">Load More Products</button>
-  </div>
 </div>
+
 
 
 <!-- Bootstrap modal for Sign Up -->
 <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="signupModalLabel">Sign Up</h5>
+          <h5 class="modal-title" id="signupModalLabel">Create Account</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
         </div>
         <div class="modal-body">
           <form action="/signup" method="post">
@@ -237,7 +683,12 @@
               <label for="password" class="form-label">Password</label>
               <input type="password" class="form-control" id="password" name="password" required>
             </div>
-            <button type="submit" class="btn btn-primary">Sign Up</button>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Sign Up</button>
+            </div>
+            <div class="text-center mt-3">
+              <p class="mb-0">Already have an account? <a href="#" data-bs-toggle="modal" data-bs-target="#signinModal" data-bs-dismiss="modal">Sign In</a></p>
+            </div>
           </form>
         </div>
       </div>
@@ -246,12 +697,11 @@
 
   <!-- Bootstrap modal for Sign In -->
   <div class="modal fade" id="signinModal" tabindex="-1" aria-labelledby="signinModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="signinModalLabel">Sign In</h5>
+          <h5 class="modal-title" id="signinModalLabel">Welcome Back</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
         </div>
         <div class="modal-body">
           <form action="/signin" method="post">
@@ -263,17 +713,21 @@
               <label for="signinPassword" class="form-label">Password</label>
               <input type="password" class="form-control" id="signinPassword" name="signinPassword" required>
             </div>
-            <button type="submit" class="btn btn-primary">Sign In</button>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Sign In</button>
+            </div>
+            <div class="text-center mt-3">
+              <p class="mb-0">Don't have an account? <a href="#" data-bs-toggle="modal" data-bs-target="#signupModal" data-bs-dismiss="modal">Sign Up</a></p>
+            </div>
           </form>
         </div>
       </div>
     </div>
   </div>
 
-
 <!-- Settings Modal -->
 <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
     
       <!-- Header with close button -->
@@ -284,37 +738,39 @@
 
       <!-- Body -->
       <div class="modal-body">
-        <h5>Choose Theme:</h5>
-        <div class="form-check">
+        <h5 class="mb-3">Choose Theme:</h5>
+        <div class="form-check mb-2">
           <input class="form-check-input" type="radio" name="theme" id="defaultTheme" value="default" checked>
-          <label class="form-check-label" for="defaultTheme">Default</label>
+          <label class="form-check-label" for="defaultTheme">Default Theme</label>
         </div>
-        <div class="form-check">
+        <div class="form-check mb-2">
           <input class="form-check-input" type="radio" name="theme" id="blackTheme" value="black">
-          <label class="form-check-label" for="blackTheme">Black Theme</label>
+          <label class="form-check-label" for="blackTheme">Dark Theme</label>
         </div>
-        <div class="form-check">
+        <div class="form-check mb-4">
           <input class="form-check-input" type="radio" name="theme" id="greenTheme" value="green">
           <label class="form-check-label" for="greenTheme">Green Theme</label>
         </div>
 
         <hr>
 
-        <h5>Zoom:</h5>
-        <button type="button" class="btn btn-primary me-2" id="zoomIn">Zoom In</button>
-        <button type="button" class="btn btn-primary" id="zoomOut">Zoom Out</button>
+        <h5 class="mb-3">Zoom:</h5>
+        <div class="btn-group w-100" role="group">
+          <button type="button" class="btn btn-outline-primary" id="zoomOut">Zoom Out</button>
+          <button type="button" class="btn btn-outline-primary" id="zoomReset">Reset</button>
+          <button type="button" class="btn btn-outline-primary" id="zoomIn">Zoom In</button>
+        </div>
       </div>
 
       <!-- Footer -->
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary" id="applyTheme">Apply</button>
+        <button type="button" class="btn btn-primary" id="applyTheme">Apply Changes</button>
       </div>
 
     </div>
   </div>
 </div>
-
 
   <!-- Bootstrap JS, Popper.js, and jQuery (required for Bootstrap's JavaScript components) -->
   <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
@@ -324,20 +780,19 @@
     // Reusable function to apply the theme
     function applyTheme(theme) {
       if (theme === 'black') {
-        document.body.style.backgroundColor = 'black';
-        document.body.style.color = 'white';
+        document.body.classList.add('dark-theme');
+        document.body.classList.remove('green-theme');
       } else if (theme === 'green') {
-        document.body.style.backgroundColor = 'green';
-        document.body.style.color = 'white';
+        document.body.classList.add('green-theme');
+        document.body.classList.remove('dark-theme');
       } else {
-        document.body.style.backgroundColor = '#f8f9fa';
-        document.body.style.color = 'black';
+        document.body.classList.remove('dark-theme', 'green-theme');
       }
   
       // Update modal background
       const modals = document.querySelectorAll('.modal-content');
       modals.forEach(modal => {
-        if (theme === 'black' || theme === 'green') {
+        if (theme === 'black') {
           modal.classList.add('dark');
         } else {
           modal.classList.remove('dark');
@@ -362,6 +817,37 @@
       // Load and apply saved zoom
       const savedZoom = localStorage.getItem('zoomLevel') || '100%';
       applyZoom(savedZoom);
+
+      const placeholderImage = 'https://placehold.co/220x220/E5E7EB/A0AEC0?text=Image+Not+Found';
+      
+      // Proactive image check function
+      function checkImageUrls() {
+        // Select all image elements for the trending products
+        const productImages = document.querySelectorAll('.product-card img, .modal-body img');
+        
+        productImages.forEach(img => {
+            // Check if the image source is empty or if it's a known bad path
+            if (!img.src || img.src.includes('url_for') || img.src.includes('None') || img.src.endsWith('/')) {
+                // If the source is bad, set it to the placeholder
+                img.src = placeholderImage;
+            }
+        });
+      }
+
+      // Check images immediately after the DOM is ready and after a short delay
+      // to give the browser a chance to render the initial URLs.
+      checkImageUrls();
+      setTimeout(checkImageUrls, 500); // A second check after a short delay
+
+      // You can also add a listener for image load errors as a final fallback
+      const allImages = document.querySelectorAll('img');
+      allImages.forEach(img => {
+          img.addEventListener('error', () => {
+              if (img.src !== placeholderImage) {
+                  img.src = placeholderImage;
+              }
+          });
+      });
     });
   
     // Apply button logic
@@ -374,78 +860,121 @@
   
     // Zoom In
     document.getElementById('zoomIn').addEventListener('click', function () {
-      const newZoom = '115%';
+      const currentZoom = parseInt(localStorage.getItem('zoomLevel') || '100');
+      const newZoom = Math.min(currentZoom + 10, 150) + '%';
       localStorage.setItem('zoomLevel', newZoom);
       applyZoom(newZoom);
     });
   
     // Zoom Out
     document.getElementById('zoomOut').addEventListener('click', function () {
+      const currentZoom = parseInt(localStorage.getItem('zoomLevel') || '100');
+      const newZoom = Math.max(currentZoom - 10, 80) + '%';
+      localStorage.setItem('zoomLevel', newZoom);
+      applyZoom(newZoom);
+    });
+    
+    // Zoom Reset
+    document.getElementById('zoomReset').addEventListener('click', function () {
       const newZoom = '100%';
       localStorage.setItem('zoomLevel', newZoom);
       applyZoom(newZoom);
     });
   
     // Show settings modal
-    document.getElementById('settingsLink').addEventListener('click', function () {
+    document.querySelector('[data-bs-target="#settingsModal"]').addEventListener('click', function () {
       $('#settingsModal').modal('show');
+    });
+  
+    // Hide and show logic for product cards
+    document.addEventListener("DOMContentLoaded", function () {
+      const loadMoreBtn = document.getElementById("loadMoreBtn");
+      const hiddenCards = document.querySelectorAll(".product-card-hidden");
+  
+      let visibleCount = 8;
+      const increment = 8;
+  
+      if (loadMoreBtn && hiddenCards.length === 0) {
+        loadMoreBtn.style.display = "none";
+      }
+  
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", function () {
+          let nextVisible = 0;
+          for (let i = visibleCount; i < hiddenCards.length && nextVisible < increment; i++) {
+            hiddenCards[i].style.display = "block";
+            hiddenCards[i].classList.remove("product-card-hidden");
+            nextVisible++;
+          }
+    
+          visibleCount += nextVisible;
+    
+          // Hide the button if all products are shown
+          if (visibleCount >= hiddenCards.length) {
+            loadMoreBtn.style.display = "none";
+          }
+        });
+      }
     });
   </script>
   
 <!-- Footer -->
-<footer class="footer bg-dark text-white">
-  <div class="container" style="padding-top: 20px;">
+<footer class="footer">
+  <div class="container">
     <div class="row">
       <!-- About Section -->
-      <div class="col-md-3 col-sm-6">
+      <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
         <h5>About Us</h5>
         <p>helloooobuy helps you discover the best products based on your interests and preferences.</p>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
       </div>
 
       <!-- Quick Links -->
-      <div class="col-md-3 col-sm-6">
+      <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
         <h5>Quick Links</h5>
         <ul class="list-unstyled">
-          <li><a href="/" class="text-white">Home</a></li>
-          <li><a href="/info#about" class="text-white">About</a></li>
-          <li><a href="/info#services" class="text-white">Services</a></li>
-          <li><a href="/info#contact" class="text-white">Contact</a></li>
+          <li><a href="/">Home</a></li>
+          <li><a href="/info#about">About</a></li>
+          <li><a href="/info#services">Services</a></li>
+          <li><a href="/info#contact">Contact</a></li>
         </ul>
       </div>
 
       <!-- Support Links -->
-      <div class="col-md-3 col-sm-6">
+      <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
         <h5>Support</h5>
         <ul class="list-unstyled">
-          <li><a href="/info#faq" class="text-white">FAQ</a></li>
-          <li><a href="/info#terms" class="text-white">Terms of Service</a></li>
-          <li><a href="/info#privacy" class="text-white">Privacy Policy</a></li>
+          <li><a href="/info#faq">FAQ</a></li>
+          <li><a href="/info#terms">Terms of Service</a></li>
+          <li><a href="/info#privacy">Privacy Policy</a></li>
+          <li><a href="/info#help">Help Center</a></li>
         </ul>
       </div>
 
       <!-- Contact Info -->
-      <div class="col-md-3 col-sm-6">
+      <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
         <h5>Contact Us</h5>
         <address>
           <strong>helloooobuy</strong><br>
           Dehradun, Uttarakhand 248007<br>
           India<br>
-          Phone: +94 8449889893<br>
-          Email: Devashish.124743@stu.upes.ac.in.com
+          <i class="fas fa-phone me-2"></i> +94 8449889893<br>
+          <i class="fas fa-envelope me-2"></i> Devashish.124743@stu.upes.ac.in
         </address>
       </div>
     </div>
 
     <!-- Footer Bottom -->
-    <div class="row mt-3">
-      <div class="col-md-12">
-        <hr class="bg-light">
-        <p class="text-center mb-0">© 2025 Ecommerce Recommendation System. All Rights Reserved.</p>
-      </div>
+    <div class="copyright">
+      <p class="mb-0">© 2025 Ecommerce Recommendation System. All Rights Reserved.</p>
     </div>
   </div>
 </footer>
-
 
 </body>
 </html>
